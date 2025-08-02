@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // COMPLETELY OPEN RULES FOR DEVELOPMENT
+    // WARNING: These rules allow all authenticated users to read/write everything
+    // This is for development only - replace with proper security rules for production
+    
+    // Users collection - Open for development
+    match /users/{userId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Tickets collection - Open for development
+    match /tickets/{ticketId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Comments collection - Open for development
+    match /comments/{commentId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Categories collection - Open for development
+    match /categories/{categoryId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Allow all other collections for development
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
+
+
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    // Users collection
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (isOwner(userId) || true);
+      allow update: if isAuthenticated() && (isOwner(userId) || true);
+      allow create, delete: if false;
+    }
+
+    // Tickets collection - TEMPORARILY PERMISSIVE
+    match /tickets/{ticketId} {
+      // Allow all authenticated users to read tickets for now
+      allow read: if isAuthenticated();
+      
+      // Users can create tickets
+      allow create: if isAuthenticated() && isOwner(request.resource.data.userId);
+      
+      // Allow updates for now
+      allow update: if isAuthenticated();
+      
+      allow delete: if false;
+    }
+
+    // Comments collection
+    match /comments/{commentId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if false;
+    }
+
+    // Categories collection
+    match /categories/{categoryId} {
+      allow read: if resource.data.isActive == true;
+      allow create, update, delete: if isAuthenticated();
+    }
+
+    // Deny all other access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

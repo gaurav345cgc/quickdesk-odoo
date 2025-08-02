@@ -11,7 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { ArrowLeft, Camera, Crown, Shield, User, Globe, MessageSquare, Upload, X } from "lucide-react"
+import { ArrowLeft, Camera, Crown, Shield, User as UserIcon, Globe, MessageSquare, Upload, X, LogOut } from "lucide-react"
 import { useAuth } from "@/hooks/useAuth"
 import { doc, updateDoc, addDoc, collection } from "firebase/firestore"
 import { db } from "@/lib/firebase"
@@ -64,7 +64,7 @@ const roles = [
 ]
 
 export default function UserProfile({ onNavigate }: UserProfileProps) {
-  const { user, logout } = useAuth()
+  const { user, logout, updateUserRole } = useAuth()
   const [isEditing, setIsEditing] = useState(false)
   const [isUpgradeDialogOpen, setIsUpgradeDialogOpen] = useState(false)
   const [upgradeReason, setUpgradeReason] = useState("")
@@ -132,6 +132,17 @@ export default function UserProfile({ onNavigate }: UserProfileProps) {
     }
   }
 
+  const handleFixRole = async () => {
+    if (!user) return
+    
+    try {
+      const newRole = await updateUserRole(user.id, user.email)
+      console.log("Role updated to:", newRole)
+    } catch (error) {
+      console.error("Failed to update role:", error)
+    }
+  }
+
   const getRoleInfo = (role: UserRole) => {
     return roles.find(r => r.value === role) || roles[0]
   }
@@ -158,7 +169,7 @@ export default function UserProfile({ onNavigate }: UserProfileProps) {
 
               <div className="flex items-center space-x-2">
                 <div className="p-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-purple-600">
-                  <User className="w-4 h-4 text-white" />
+                  <UserIcon className="w-4 h-4 text-white" />
                 </div>
                 <div>
                   <h1 className="text-lg font-bold text-white">Profile</h1>
@@ -231,6 +242,19 @@ export default function UserProfile({ onNavigate }: UserProfileProps) {
                         {currentRoleInfo.icon} {currentRoleInfo.label}
                       </Badge>
                       
+                      {/* Temporary Fix Role Button - only show if role doesn't match email */}
+                      {((user.email.toLowerCase().includes('admin') && user.role !== 'admin') ||
+                        (user.email.toLowerCase().includes('agent') && user.role !== 'agent')) && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={handleFixRole}
+                          className="border-yellow-500/30 text-yellow-400 hover:bg-yellow-500/20 h-6 text-xs"
+                        >
+                          Fix Role
+                        </Button>
+                      )}
+                      
                       {nextRole && user.role !== "admin" && (
                         <Dialog open={isUpgradeDialogOpen} onOpenChange={setIsUpgradeDialogOpen}>
                           <DialogTrigger asChild>
@@ -302,7 +326,7 @@ export default function UserProfile({ onNavigate }: UserProfileProps) {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-white flex items-center gap-2">
-                    <User className="w-4 h-4" />
+                    <UserIcon className="w-4 h-4" />
                     Profile Settings
                   </CardTitle>
                   <Button

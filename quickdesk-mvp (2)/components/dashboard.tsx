@@ -31,7 +31,7 @@ export default function Dashboard({ onViewTicket, onNavigate }: DashboardProps) 
   const [sortBy, setSortBy] = useState<"updated" | "created">("updated")
 
   // Add logging for debugging
-  console.log("📊 Dashboard: Render", { 
+  console.log("📊 Dashboard: Render", {
     user: user ? { id: user.id, role: user.role, name: user.name } : null,
     ticketsCount: tickets.length,
     loading,
@@ -40,8 +40,8 @@ export default function Dashboard({ onViewTicket, onNavigate }: DashboardProps) 
 
   // Monitor user state changes
   useEffect(() => {
-    console.log("📊 Dashboard: User state changed", { 
-      user: user ? { id: user.id, role: user.role, name: user.name } : null 
+    console.log("📊 Dashboard: User state changed", {
+      user: user ? { id: user.id, role: user.role, name: user.name } : null
     })
   }, [user])
 
@@ -124,25 +124,13 @@ export default function Dashboard({ onViewTicket, onNavigate }: DashboardProps) 
                 Profile
               </Button>
 
-              {user.role === "admin" && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onNavigate?.("admin")}
-                  className="border-slate-600 text-gray-300 hover:bg-slate-800 h-8 text-xs"
-                >
-                  <Settings className="w-3 h-3 mr-1" />
-                  Admin
-                </Button>
-              )}
-
               <Avatar className="w-7 h-7">
                 <AvatarFallback className="bg-slate-700 text-white text-xs">
                   {user.name
                     ? user.name
-                    .split(" ")
-                    .map((n) => n[0])
-                        .join("")
+                      .split(" ")
+                      .map((n) => n[0])
+                      .join("")
                     : user.email?.charAt(0).toUpperCase() || "U"}
                 </AvatarFallback>
               </Avatar>
@@ -162,8 +150,8 @@ export default function Dashboard({ onViewTicket, onNavigate }: DashboardProps) 
 
       <div className="container mx-auto px-4 py-6">
         {/* Debug component - remove this after fixing the issue */}
-        
-        
+
+
         <Tabs defaultValue="tickets" className="space-y-4">
           <TabsList className="bg-slate-800 border-slate-700 h-9">
             <TabsTrigger value="tickets" className="data-[state=active]:bg-slate-700 text-sm">
@@ -193,10 +181,13 @@ export default function Dashboard({ onViewTicket, onNavigate }: DashboardProps) 
                     <CardContent className="p-3">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="text-xs text-gray-400">{stat.label}</p>
-                          <p className="text-lg font-bold text-white">{stat.value}</p>
+                          {/* Changed text-lg to text-xl */}
+                          <p className="text-xl text-gray-400">{stat.label}</p>
+                          {/* Changed text-lg to text-2xl */}
+                          <p className="text-2xl font-bold text-white">{stat.value}</p>
                         </div>
-                        <stat.icon className={`w-5 h-5 ${stat.color}`} />
+                        {/* Optional: You might want to increase the icon size too */}
+                        <stat.icon className={`w-6 h-6 ${stat.color}`} />
                       </div>
                     </CardContent>
                   </Card>
@@ -293,11 +284,11 @@ export default function Dashboard({ onViewTicket, onNavigate }: DashboardProps) 
                           {/* Header with subject and status */}
                           <div className="flex items-start gap-2">
                             <h3 className="font-medium text-white group-hover:text-blue-400 transition-colors text-sm flex-1 break-words">
-                                {ticket.subject}
-                              </h3>
+                              {ticket.subject}
+                            </h3>
                             <Badge className={`${getStatusColor(ticket.status)} border text-xs px-1.5 py-0.5 flex-shrink-0`}>
-                                {ticket.status.replace("-", " ")}
-                              </Badge>
+                              {ticket.status.replace("-", " ")}
+                            </Badge>
                           </div>
 
                           {/* Description */}
@@ -306,46 +297,44 @@ export default function Dashboard({ onViewTicket, onNavigate }: DashboardProps) 
                           </p>
 
                           {/* Footer metadata */}
-                                                      <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
-                              <span className="flex-shrink-0">#{ticket.id.slice(-6)}</span>
-                              <span className="flex-shrink-0 capitalize">{ticket.category}</span>
-                              <span className="flex-shrink-0">{ticket.updatedAt.toLocaleDateString()}</span>
-                              {ticket.commentCount > 0 && (
-                                <span className="flex-shrink-0">{ticket.commentCount} replies</span>
-                              )}
-                            </div>
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
+                            <span className="flex-shrink-0">#{ticket.id.slice(-6)}</span>
+                            <span className="flex-shrink-0 capitalize">{ticket.category}</span>
+                            <span className="flex-shrink-0">{ticket.updatedAt.toLocaleDateString()}</span>
+                            {ticket.commentCount > 0 && (
+                              <span className="flex-shrink-0">{ticket.commentCount} replies</span>
+                            )}
+                          </div>
 
-                            {/* Voting buttons */}
-                            <div className="flex items-center gap-2 mt-2">
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  voteTicket(ticket.id, "upvote")
-                                }}
-                                className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition-colors ${
-                                  ticket.upvotes?.includes(user?.id || "")
-                                    ? "bg-green-600 text-white"
-                                    : "bg-slate-700 text-gray-400 hover:bg-slate-600"
+                          {/* Voting buttons */}
+                          <div className="flex items-center gap-2 mt-2">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                voteTicket(ticket.id, "upvote")
+                              }}
+                              className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition-colors ${ticket.upvotes?.includes(user?.id || "")
+                                  ? "bg-green-600 text-white"
+                                  : "bg-slate-700 text-gray-400 hover:bg-slate-600"
                                 }`}
-                              >
-                                <ThumbsUp className="w-3 h-3" />
-                                <span>{ticket.upvotes?.length || 0}</span>
-                              </button>
-                              
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  voteTicket(ticket.id, "downvote")
-                                }}
-                                className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition-colors ${
-                                  ticket.downvotes?.includes(user?.id || "")
-                                    ? "bg-red-600 text-white"
-                                    : "bg-slate-700 text-gray-400 hover:bg-slate-600"
+                            >
+                              <ThumbsUp className="w-3 h-3" />
+                              <span>{ticket.upvotes?.length || 0}</span>
+                            </button>
+
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                voteTicket(ticket.id, "downvote")
+                              }}
+                              className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition-colors ${ticket.downvotes?.includes(user?.id || "")
+                                  ? "bg-red-600 text-white"
+                                  : "bg-slate-700 text-gray-400 hover:bg-slate-600"
                                 }`}
-                              >
-                                <ThumbsDown className="w-3 h-3" />
-                                <span>{ticket.downvotes?.length || 0}</span>
-                              </button>
+                            >
+                              <ThumbsDown className="w-3 h-3" />
+                              <span>{ticket.downvotes?.length || 0}</span>
+                            </button>
                           </div>
                         </div>
                       </CardContent>
@@ -362,8 +351,8 @@ export default function Dashboard({ onViewTicket, onNavigate }: DashboardProps) 
                 <Plus className="w-8 h-8 text-blue-400 mx-auto mb-3" />
                 <h3 className="text-lg font-semibold text-white mb-2">Create New Ticket</h3>
                 <p className="text-gray-400 mb-4 text-sm">Need help? Create a support ticket.</p>
-                <Button 
-                  onClick={() => onNavigate?.("create-ticket")} 
+                <Button
+                  onClick={() => onNavigate?.("create-ticket")}
                   className="bg-blue-600 hover:bg-blue-700"
                 >
                   <Plus className="w-4 h-4 mr-2" />

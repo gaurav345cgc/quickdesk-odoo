@@ -51,10 +51,23 @@ export function useAuth() {
           // Try to create the user document if it doesn't exist
           try {
             console.log("🔐 useAuth: Attempting to create missing user document")
+            
+            // Determine role based on email
+            const email = firebaseUser.email!.toLowerCase()
+            let role: UserRole = 'user'
+            
+            if (email.includes('admin')) {
+              role = 'admin'
+            } else if (email.includes('agent')) {
+              role = 'agent'
+            }
+            
+            console.log("🔐 useAuth: Determined role based on email", { email, role })
+            
             const userData = {
               name: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User',
               email: firebaseUser.email!,
-              role: 'user' as UserRole,
+              role,
               createdAt: new Date(),
               lastLogin: new Date(),
             }
@@ -120,11 +133,24 @@ export function useAuth() {
       // Step 2: Wait a moment for auth state to propagate
       await new Promise(resolve => setTimeout(resolve, 1000))
 
-      // Step 3: Create user document in Firestore
+      // Step 3: Determine final role (use provided role, but fallback to email-based detection)
+      let finalRole = role
+      if (role === "user") {
+        const emailLower = email.toLowerCase()
+        if (emailLower.includes('admin')) {
+          finalRole = 'admin'
+        } else if (emailLower.includes('agent')) {
+          finalRole = 'agent'
+        }
+      }
+      
+      console.log("🔐 register: Final role determined", { providedRole: role, finalRole, email })
+
+      // Step 4: Create user document in Firestore
       const userData = {
         name,
         email,
-        role,
+        role: finalRole,
         createdAt: new Date(),
         lastLogin: new Date(),
       }
@@ -150,11 +176,58 @@ export function useAuth() {
 
   const logout = () => signOut(auth)
 
+  const updateUserRole = async (userId: string, email: string) => {
+    try {
+      const emailLower = email.toLowerCase()
+      let role: UserRole = 'user'
+      
+      if (emailLower.includes('admin')) {
+        role = 'admin'
+      } else if (emailLower.includes('agent')) {
+        role = 'agent'
+      }
+      
+      console.log("🔐 updateUserRole: Updating user role", { userId, email, role })
+      
+      await setDoc(
+        doc(db, "users", userId),
+        { role, updatedAt: new Date() },
+        { merge: true }
+      )
+      
+      console.log("🔐 updateUserRole: Role updated successfully")
+      
+      // Trigger a re-fetch of user data
+      if (auth.currentUser && auth.currentUser.uid === userId) {
+        // Force a refresh of the auth state
+        const userDoc = await getDoc(doc(db, "users", userId))
+        if (userDoc.exists()) {
+          const userData = userDoc.data()
+          const updatedUser = {
+            id: userId,
+            name: userData.name,
+            email: email,
+            role: userData.role,
+            createdAt: userData.createdAt?.toDate(),
+            lastLogin: userData.lastLogin?.toDate(),
+          }
+          setUser(updatedUser)
+        }
+      }
+      
+      return role
+    } catch (error) {
+      console.error("🔐 updateUserRole: Error updating role", error)
+      throw error
+    }
+  }
+
   return {
     user,
     loading,
     login,
     register,
     logout,
+    updateUserRole,
   }
 }
